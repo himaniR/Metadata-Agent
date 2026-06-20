@@ -1,0 +1,7 @@
+# resources/schemas.yml
+resources:
+  schemas:
+    demo_schema:
+      catalog_name: ${var.catalog_name}
+      name: ${var.schema_name}
+      comment: "Demo schema for Metadata & Documentation Agent POC"

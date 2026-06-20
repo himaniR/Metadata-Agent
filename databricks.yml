@@ -1,0 +1,44 @@
+# databricks.yml
+bundle:
+  name: metadata-agent
+  uuid: 7e3a9b22-1f4d-4e61-9c1a-metadata00001 # any unique uuid
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog_name:
+    description: "Target Unity Catalog for metadata enrichment"
+    default: "hj_ai_de"
+  schema_name:
+    description: "Target schema to enrich"
+    default: "metadata_agent_demo"
+  llm_endpoint:
+    description: "Foundation Model serving endpoint"
+    default: "databricks-meta-llama-3-3-70b-instruct"
+  notifications_email:
+    description: "Email for job failure alerts"
+    default: "xxxxxxx"
+
+targets:
+  dev:
+    mode: development
+    default: true
+    workspace:
+      host:  #xxxxxxx# <-- EDIT THIS
+    run_as:
+      user_name: ${workspace.current_user.userName}
+    variables:
+      catalog_name: hj_ai_de
+      schema_name: metadata_agent_dev
+
+  prod:
+    mode: production
+    workspace:
+      host:  # <-- EDIT THIS
+      root_path: /Workspace/Shared/.bundle/${bundle.name}/${bundle.target}
+    run_as:
+      user_name: ${workspace.current_user.userName}
+    variables:
+      catalog_name: hj_ai_de
+      schema_name: metadata_agent_prod

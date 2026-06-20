@@ -1,0 +1,52 @@
+# resources/jobs.yml — SERVERLESS VERSION (no cluster ID needed)
+resources:
+  jobs:
+    metadata_agent_job:
+      name: "[${bundle.target}] Metadata & Documentation Agent"
+
+      email_notifications:
+        on_failure:
+          - ${var.notifications_email}
+
+      tasks:
+        - task_key: setup_demo_data
+          notebook_task:
+            notebook_path: ../src/notebooks/01_setup_demo_data.py
+            base_parameters:
+              catalog: ${var.catalog_name}
+              schema: ${var.schema_name}
+          environment_key: default_env
+
+        - task_key: run_agent
+          depends_on:
+            - task_key: setup_demo_data
+          notebook_task:
+            notebook_path: ../src/notebooks/02_run_agent.py
+            base_parameters:
+              catalog: ${var.catalog_name}
+              schema: ${var.schema_name}
+              llm_endpoint: ${var.llm_endpoint}
+          environment_key: default_env
+
+        - task_key: review_results
+          depends_on:
+            - task_key: run_agent
+          notebook_task:
+            notebook_path: ../src/notebooks/03_review_results.py
+            base_parameters:
+              catalog: ${var.catalog_name}
+              schema: ${var.schema_name}
+          environment_key: default_env
+
+      environments:
+        - environment_key: default_env
+          spec:
+            client: "2"
+            dependencies:
+              - databricks-sdk[openai]
+              - openai
+
+      schedule:
+        quartz_cron_expression: "0 0 6 ? * MON"
+        timezone_id: "America/New_York"
+        pause_status: PAUSED
